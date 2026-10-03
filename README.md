@@ -1,4 +1,4 @@
-# bolha
+# Bolha
 
 [![CI](https://github.com/vsterle20/bolha.com-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/vsterle20/bolha.com-mcp/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/bolha.svg)](https://www.npmjs.com/package/bolha)
@@ -11,8 +11,8 @@ Bolha reliably without the web UI.
 
 ```text
 Bolha website  →  bolha core client  →  ┌────────────┐
-   (HTML/JSON)     (src/core)          │  CLI + MCP │
-                                       └────────────┘
+   (HTML/JSON)     (src/core)           │  CLI + MCP │
+                                        └────────────┘
 ```
 
 One core library, two front-ends. No duplicated scraping logic.

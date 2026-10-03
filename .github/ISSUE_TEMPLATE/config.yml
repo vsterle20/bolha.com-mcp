@@ -1,0 +1,4 @@
+# Ignore template files for PRs
+*
+!bug_report.md
+!feature_request.md

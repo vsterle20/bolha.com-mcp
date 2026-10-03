@@ -1,0 +1,37 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Session / auth state — must never be committed
+.bolha/
+*.session.json
+cookies.json
+.env
+.env.*
+# Research raw captures can be large; fixtures are tracked separately
+research/raw/*.html
+research/raw/*.gz
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+tmp/
+probe/
+tmp-*
+# throwaway analysis scripts and commit-message scratch
+_*.mjs
+_*.txt
+tmp-mcp-cache/
+research/raw/chunk-*.js
+
+# Obsidian local workspace state (personal UI, not part of the project)
+.obsidian/
+
+# Bulk third-party research data stays local, never in the publication tree
+research/lib.js
+research/raw/app.js
+research/raw/sitemap-sellers-01.xml
+research/raw/sitemap-tags-01.xml
+research/raw/sitemap-categories-01.xml
+research/raw/sitemap-stores-01.xml

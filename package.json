@@ -1,0 +1,63 @@
+{
+  "name": "bolha",
+  "version": "0.1.0",
+  "description": "Read-only client for bolha.com (Slovenia): library, CLI and MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "bolha": "./dist/cli/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\"",
+    "test": "npm run build && node --test tests/unit/*.test.mjs",
+    "test:mcp": "npm run build && node tests/mcp/live.test.mjs",
+    "test:integration": "npm run build && node --test tests/integration/*.test.mjs",
+    "test:all": "npm run test && npm run test:mcp && npm run test:integration",
+    "doctor": "npm run build && node dist/cli/index.js doctor",
+    "prepublishOnly": "npm run build",
+    "test:ci": "npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.2.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.2.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "keywords": [
+    "bolha",
+    "bolha.com",
+    "slovenia",
+    "classifieds",
+    "oglasnik",
+    "mcp",
+    "model-context-protocol",
+    "cli",
+    "marketplace"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vsterle20/bolha.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vsterle20/bolha/issues"
+  },
+  "homepage": "https://github.com/vsterle20/bolha#readme",
+  "author": "bolha-mcp contributors",
+  "publishConfig": {
+    "access": "public"
+  }
+}

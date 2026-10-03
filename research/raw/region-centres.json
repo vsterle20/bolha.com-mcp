@@ -1,0 +1,68 @@
+{
+  "gorenjska": {
+    "lat": 46.27851,
+    "lng": 14.18751,
+    "radius": 42,
+    "samples": 12
+  },
+  "goriska": {
+    "lat": 45.96133,
+    "lng": 13.75669,
+    "radius": 42,
+    "samples": 12
+  },
+  "jugovzhodna-slovenija": {
+    "lat": 45.80416,
+    "lng": 15.04009,
+    "radius": 41,
+    "samples": 12
+  },
+  "koroska": {
+    "lat": 46.51697,
+    "lng": 15.02914,
+    "radius": 34,
+    "samples": 12
+  },
+  "obalno-kraska": {
+    "lat": 45.64123,
+    "lng": 13.80934,
+    "radius": 38,
+    "samples": 12
+  },
+  "osrednjeslovenska": {
+    "lat": 45.99423,
+    "lng": 14.51973,
+    "radius": 50,
+    "samples": 12
+  },
+  "podravska": {
+    "lat": 46.5154,
+    "lng": 15.74894,
+    "radius": 36,
+    "samples": 12
+  },
+  "pomurska": {
+    "lat": 46.61481,
+    "lng": 16.16558,
+    "radius": 41,
+    "samples": 12
+  },
+  "posavska": {
+    "lat": 45.91641,
+    "lng": 15.57758,
+    "radius": 38,
+    "samples": 12
+  },
+  "savinjska": {
+    "lat": 46.26333,
+    "lng": 15.20555,
+    "radius": 43,
+    "samples": 12
+  },
+  "zasavska": {
+    "lat": 46.13439,
+    "lng": 15.09519,
+    "radius": 23,
+    "samples": 7
+  }
+}

@@ -1,0 +1,288 @@
+{
+ "meta": {
+  "title": "Prodam Apple iphone 14 128 gb",
+  "description": "Prodam Apple iphone 14 128 gb Prodam lepo ohranjen Apple iphone 14 Purple 128 gb.",
+  "keywords": "Prodam Apple iphone 14 128 gb, Apple iPhone",
+  "openGraphTitle": "Prodam Apple iphone 14 128 gb",
+  "openGraphType": "product",
+  "openGraphImage": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719195.jpg"
+ },
+ "canonicalUrl": "https://www.bolha.com/example/example-oglas-1",
+ "breadcrumbs": [
+  {
+   "caption": "Oglasnik",
+   "route": "/",
+   "active": false
+  },
+  {
+   "caption": "Marketplac",
+   "route": "/marketplac",
+   "active": false
+  },
+  {
+   "caption": "Telefonija",
+   "route": "/telefonija",
+   "active": false
+  },
+  {
+   "caption": "Mobilna telefonija",
+   "route": "/mobilna-telefonija",
+   "active": false
+  },
+  {
+   "caption": "Pametni mobilni telefoni",
+   "route": "/pametni-mobilni-telefoni",
+   "active": false
+  },
+  {
+   "caption": "Apple iPhone",
+   "route": "/apple-iphone",
+   "active": true
+  }
+ ],
+ "listing": {
+  "id": 16445305,
+  "title": "Prodam Apple iphone 14 128 gb",
+  "image": "https://www.bolha.com/scripts/get_image_variation.php?image_id=62719195&var_suff=w185",
+  "categorySlug": "apple-iphone",
+  "titleSlug": "prodam-apple-iphone-14-128-gb",
+  "createdAt": "2026-09-25T12:56:26.000Z",
+  "expiresAt": "2026-10-09T16:48:13.000Z",
+  "url": "/apple-iphone/prodam-apple-iphone-14-128-gb-oglas-16445305",
+  "state": "ACTIVE",
+  "isOwnerSeller": true,
+  "isOwnerStore": false,
+  "isOnlinePaymentEnabled": true,
+  "isPaidToBePromoted": true,
+  "viewCount": 316,
+  "category": {
+   "id": 29832,
+   "title": "Apple iPhone",
+   "url": "/apple-iphone",
+   "isSimilarityEnabled": false
+  },
+  "listingType": "SIMPLE",
+  "highlightedWords": [],
+  "isSaved": false,
+  "canBeEdited": true,
+  "canBeRenewed": true,
+  "isSaveAvailable": true,
+  "isCompareAvailable": false,
+  "price": 300,
+  "priceFormatted": "300 €",
+  "priceMin": null,
+  "priceMinFormatted": null,
+  "priceMax": null,
+  "priceMaxFormatted": null,
+  "deadlineAtFormatted": null,
+  "isInJobsVertical": false,
+  "hasWholesalePrice": false,
+  "isApproximateLocationOnMap": true,
+  "location": "Testna vas - Mesto"
+ },
+ "boxes": {
+  "notificationsBox": null,
+  "summaryBox": {
+   "title": "Prodam Apple iphone 14 128 gb",
+   "hasSimilarListings": false,
+   "escrowFaqUrl": "https://www.bolha.com/brez-skrbi",
+   "creditPages": [],
+   "loanCalculator": null,
+   "isPayProtectElementVisibleForCategory": true,
+   "showCallCta": false,
+   "escrowFeeInformation": {
+    "hasMultipleDeliveryPartnersAvailable": true,
+    "lowestDeliveryFeeFormatted": "2,90 €",
+    "buyerProtectionFeeFormatted": "12,00 €",
+    "totalAmountWithMinimalDeliveryCostFormatted": "314,90 €"
+   },
+   "escrowBannerInformation": {
+    "availableBanners": {
+     "buyerProtection": {
+      "isEnabled": false,
+      "bannerTitle": "",
+      "bannerSubtitle": "",
+      "endDate": {
+       "date": "2026-10-02 17:55:56.222116",
+       "timezone_type": 3,
+       "timezone": "Europe/Zagreb"
+      }
+     },
+     "delivery": {
+      "isEnabled": true,
+      "bannerTitle": "BREZPLAČNA DOSTAVA",
+      "bannerSubtitle": "Izkoristi popust na vse oglase BREZ SKRBI.",
+      "endDate": null
+     },
+     "raffle": {
+      "isEnabled": false,
+      "bannerTitle": "",
+      "bannerSubtitle": "",
+      "endDate": null,
+      "termsAndConditionsUrl": "https://www.bolha.com/?ctl=help&section_id=44"
+     }
+    },
+    "promoBannerData": null
+   },
+   "biddingOptions": [
+    "buyNow"
+   ],
+   "jobContact": null,
+   "titleAdditionalText": null,
+   "shouldDisplayImportPrice": false,
+   "importPriceTypeId": "",
+   "isCarNewCategory": false
+  },
+  "returnBox": {
+   "url": "/apple-iphone"
+  },
+  "mapBox": {
+   "showPointsOfInterestControls": false,
+   "showNearbyListingsControl": false,
+   "circle": {
+    "radius": 500,
+    "paint": {
+     "circle-stroke-width": 3,
+     "circle-stroke-color": "#FD751B",
+     "circle-color": "#FD751B",
+     "circle-opacity": 0.2,
+     "circle-stroke-opacity": 0.3
+    }
+   },
+   "mapProvider": "Mireo",
+   "mapStyle": "mireo-maps-style"
+  },
+  "highlightedDetailsBox": null,
+  "detailDescriptionBox": {
+   "text": "Prodam lepo ohranjen Apple iphone 14 Purple 128 gb. Kapaciteta baterije je 87%. Zraven dodam original Apple ovitek ter Burga ovitek. Telefon je bil ves čas v ovitku. Priložim original škatlo ter polnilec."
+  },
+  "basicDetailsBox": {
+   "items": [
+    {
+     "label": "Lokacija",
+     "definition": "Pomurska, Apače, Apače",
+     "fieldName": "location",
+     "itemType": "KeyValue"
+    },
+    {
+     "label": "Stanje",
+     "definition": "rabljeno",
+     "fieldName": "conditionId",
+     "itemType": "KeyValue"
+    }
+   ]
+  },
+  "additionalDetailsBox": null,
+  "belongsToNewRealEstateBox": null,
+  "connectedFlatsBox": null,
+  "connectedHousesBox": null,
+  "connectedBusinessSpacesBox": null,
+  "connectedHolidayPropertiesBox": null,
+  "webshopLinkBox": null,
+  "systemDetailsBox": {
+   "showViewCounter": true,
+   "showExpiryDate": true
+  },
+  "siblingLocationsBox": null,
+  "relatedListingsBox": {
+   "entries": [
+    {
+     "title": "Apple",
+     "url": "/telefonija/apple/"
+    },
+    {
+     "title": "Apple iphone 14 128gb",
+     "url": "/telefonija/apple-iphone-14-128gb/"
+    }
+   ]
+  },
+  "similarListingsBox": null,
+  "recommendedListingsBox": {
+   "limit": 12,
+   "placement": "bottom"
+  },
+  "materialsBox": null,
+  "ownerToolbarBox": null,
+  "documentsBox": null,
+  "virtualTourBox": null
+ },
+ "media": {
+  "photos": [
+   {
+    "type": "PHOTO",
+    "id": "62719195",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719195.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719195.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719195.jpg",
+    "width": 1200,
+    "height": 1600
+   },
+   {
+    "type": "PHOTO",
+    "id": "62719199",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719199.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719199.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719199.jpg",
+    "width": 1200,
+    "height": 1600
+   },
+   {
+    "type": "PHOTO",
+    "id": "62719197",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719197.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719197.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719197.jpg",
+    "width": 1600,
+    "height": 1200
+   },
+   {
+    "type": "PHOTO",
+    "id": "62719196",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719196.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719196.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719196.jpg",
+    "width": 1200,
+    "height": 1600
+   },
+   {
+    "type": "PHOTO",
+    "id": "62719198",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719198.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719198.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719198.jpg",
+    "width": 1600,
+    "height": 1200
+   },
+   {
+    "type": "PHOTO",
+    "id": "62719201",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719201.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719201.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719201.jpg",
+    "width": 1200,
+    "height": 1600
+   },
+   {
+    "type": "PHOTO",
+    "id": "62719202",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719202.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719202.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719202.jpg",
+    "width": 1200,
+    "height": 1600
+   },
+   {
+    "type": "PHOTO",
+    "id": "62719262",
+    "thumbnailUrl": "https://www.bolha.com/image-80x60/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719262.jpg",
+    "previewUrl": "https://www.bolha.com/image-w920x690/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719262.jpg",
+    "fullUrl": "https://www.bolha.com/image-xlsize/apple-iphone/prodam-apple-iphone-14-128-gb-slika-62719262.jpg",
+    "width": 770,
+    "height": 1600
+   }
+  ],
+  "groundPlans": [],
+  "videos": [],
+  "media3d": []
+ }
+}

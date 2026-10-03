@@ -1,0 +1,177 @@
+[
+ {
+  "id": 1,
+  "title": "Nepremičnine",
+  "url": "/nepremicnine",
+  "iconId": "real-estate",
+  "hasEscrow": false
+ },
+ {
+  "id": 2,
+  "title": "Avto-moto",
+  "url": "/avto-moto",
+  "iconId": "auto-moto",
+  "hasEscrow": false
+ },
+ {
+  "id": "discount_and_catalogues",
+  "title": "Katalogi",
+  "url": "https://katalogi.bolha.com",
+  "iconId": "discounts",
+  "hasEscrow": false
+ },
+ {
+  "id": "marketplace",
+  "title": "Marketplac",
+  "url": "/marketplac",
+  "iconId": "miscellaneous",
+  "hasEscrow": true,
+  "subCategories": [
+   {
+    "id": 9726,
+    "title": "Dom",
+    "url": "/dom"
+   },
+   {
+    "id": 9737,
+    "title": "Rekreacija, šport",
+    "url": "/rekreacija-sport"
+   },
+   {
+    "id": 27360,
+    "title": "Gradnja",
+    "url": "/gradnja"
+   },
+   {
+    "id": 9654,
+    "title": "Avdio, video",
+    "url": "/avdio-in-video"
+   },
+   {
+    "id": 27329,
+    "title": "Darila",
+    "url": "/darila"
+   },
+   {
+    "id": 27512,
+    "title": "Fotografija, optika",
+    "url": "/fotografija-in-optika"
+   },
+   {
+    "id": 27520,
+    "title": "Glasba, film",
+    "url": "/glasba-film"
+   },
+   {
+    "id": 27352,
+    "title": "Glasbila",
+    "url": "/glasbila-glasbena-oprema"
+   },
+   {
+    "id": 27381,
+    "title": "Hobi, zbirateljstvo",
+    "url": "/hobi-zbirateljstvo"
+   },
+   {
+    "id": 27392,
+    "title": "Kmetijstvo",
+    "url": "/kmetijstvo-gozdarstvo"
+   },
+   {
+    "id": 9749,
+    "title": "Knjige, revije, stripi",
+    "url": "/knjige-revije-stripi"
+   },
+   {
+    "id": 12600,
+    "title": "Lepota, zdravje",
+    "url": "/lepota-in-zdravje"
+   },
+   {
+    "id": 27514,
+    "title": "Navtika",
+    "url": "/navtika"
+   },
+   {
+    "id": 12378,
+    "title": "Oblačila, obutev",
+    "url": "/oblacila-obutev-modni-dodatki"
+   },
+   {
+    "id": 27513,
+    "title": "Podarim",
+    "url": "/podarim"
+   },
+   {
+    "id": 27414,
+    "title": "Poslovna oprema",
+    "url": "/poslovna-oprema"
+   },
+   {
+    "id": 27515,
+    "title": "Prehrana",
+    "url": "/prehrana"
+   },
+   {
+    "id": 3,
+    "title": "Računalništvo",
+    "url": "/racunalnistvo"
+   },
+   {
+    "id": 27442,
+    "title": "Rastline",
+    "url": "/rastline"
+   },
+   {
+    "id": 44526,
+    "title": "Storitve",
+    "url": "/storitve"
+   },
+   {
+    "id": 9761,
+    "title": "Stroji, orodja",
+    "url": "/stroji-orodja"
+   },
+   {
+    "id": 9643,
+    "title": "Telefonija",
+    "url": "/telefonija"
+   },
+   {
+    "id": 27504,
+    "title": "Umetnine, starine",
+    "url": "/umetnine-starine"
+   },
+   {
+    "id": 9807,
+    "title": "Vse za otroka",
+    "url": "/igrace-otroska-oprema"
+   },
+   {
+    "id": 9833,
+    "title": "Vstopnice",
+    "url": "/vstopnice"
+   },
+   {
+    "id": 27517,
+    "title": "Zaposlitev",
+    "url": "/zaposlitve"
+   },
+   {
+    "id": 9788,
+    "title": "Živali",
+    "url": "/zivali"
+   },
+   {
+    "id": 30410,
+    "title": "Turizem",
+    "url": "/turizem"
+   },
+   {
+    "id": 1000,
+    "title": "Kupim",
+    "url": "/kupim"
+   }
+  ]
+ }
+]

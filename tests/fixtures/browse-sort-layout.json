@@ -1,0 +1,45 @@
+{
+ "blocks": [
+  {
+   "cells": [
+    {
+     "id": "sort",
+     "type": "Select",
+     "props": {
+      "id": "browseListingsForm-sort",
+      "label": "Razvrsti",
+      "name": "sort",
+      "choices": [
+       {
+        "id": "distance",
+        "label": "Po oddaljenosti",
+        "value": "distance"
+       },
+       {
+        "id": "old",
+        "label": "Najstarejši",
+        "value": "old"
+       },
+       {
+        "id": "new",
+        "label": "Najnovejši",
+        "value": "new"
+       },
+       {
+        "id": "expensive",
+        "label": "Z višjo ceno",
+        "value": "expensive"
+       },
+       {
+        "id": "cheap",
+        "label": "Z nižjo ceno",
+        "value": "cheap"
+       }
+      ],
+      "onClick": "proxy@sortOnClick"
+     }
+    }
+   ]
+  }
+ ]
+}

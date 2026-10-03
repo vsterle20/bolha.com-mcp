@@ -1,0 +1,372 @@
+{
+ "categoryId": {
+  "id": "categoryId",
+  "type": "NarrowResults",
+  "name": "categoryId",
+  "label": "Izberite kategorijo za filtriranje rezultatov iskanja:",
+  "choices": [
+   {
+    "id": "0",
+    "label": "p"
+   },
+   {
+    "id": "1",
+    "label": "r"
+   },
+   {
+    "id": "2",
+    "label": "o"
+   },
+   {
+    "id": "3",
+    "label": "x"
+   },
+   {
+    "id": "4",
+    "label": "y"
+   },
+   {
+    "id": "5",
+    "label": "@"
+   },
+   {
+    "id": "6",
+    "label": "c"
+   },
+   {
+    "id": "7",
+    "label": "a"
+   },
+   {
+    "id": "8",
+    "label": "t"
+   },
+   {
+    "id": "9",
+    "label": "e"
+   },
+   {
+    "id": "10",
+    "label": "g"
+   },
+   {
+    "id": "11",
+    "label": "o"
+   },
+   {
+    "id": "12",
+    "label": "r"
+   },
+   {
+    "id": "13",
+    "label": "i"
+   },
+   {
+    "id": "14",
+    "label": "e"
+   },
+   {
+    "id": "15",
+    "label": "s"
+   },
+   {
+    "id": "16",
+    "label": "C"
+   },
+   {
+    "id": "17",
+    "label": "h"
+   },
+   {
+    "id": "18",
+    "label": "o"
+   },
+   {
+    "id": "19",
+    "label": "i"
+   },
+   {
+    "id": "20",
+    "label": "c"
+   },
+   {
+    "id": "21",
+    "label": "e"
+   },
+   {
+    "id": "22",
+    "label": "s"
+   }
+  ],
+  "routeBuilder": "proxy@routeBuilder",
+  "linkActionHandler": "proxy@narrowResultsLinkActionHandler",
+  "showAllCategories": "proxy@showAllCategories",
+  "currentCategoryId": "proxy@currentCategoryId"
+ },
+ "price": {
+  "id": "price",
+  "type": "GraphPriceRange",
+  "name": "price",
+  "label": "Cenovni razpon (v EUR)",
+  "choices": [
+   {
+    "id": "0",
+    "label": "p"
+   },
+   {
+    "id": "1",
+    "label": "r"
+   },
+   {
+    "id": "2",
+    "label": "o"
+   },
+   {
+    "id": "3",
+    "label": "x"
+   },
+   {
+    "id": "4",
+    "label": "y"
+   },
+   {
+    "id": "5",
+    "label": "@"
+   },
+   {
+    "id": "6",
+    "label": "p"
+   },
+   {
+    "id": "7",
+    "label": "r"
+   },
+   {
+    "id": "8",
+    "label": "i"
+   },
+   {
+    "id": "9",
+    "label": "c"
+   },
+   {
+    "id": "10",
+    "label": "e"
+   },
+   {
+    "id": "11",
+    "label": "R"
+   },
+   {
+    "id": "12",
+    "label": "a"
+   },
+   {
+    "id": "13",
+    "label": "n"
+   },
+   {
+    "id": "14",
+    "label": "g"
+   },
+   {
+    "id": "15",
+    "label": "e"
+   },
+   {
+    "id": "16",
+    "label": "s"
+   },
+   {
+    "id": "17",
+    "label": "C"
+   },
+   {
+    "id": "18",
+    "label": "h"
+   },
+   {
+    "id": "19",
+    "label": "o"
+   },
+   {
+    "id": "20",
+    "label": "i"
+   },
+   {
+    "id": "21",
+    "label": "c"
+   },
+   {
+    "id": "22",
+    "label": "e"
+   },
+   {
+    "id": "23",
+    "label": "s"
+   }
+  ],
+  "connectLabel": "do",
+  "minItemProps": {
+   "id": "searchForm-price-min",
+   "label": "",
+   "name": "price[min]"
+  },
+  "maxItemProps": {
+   "id": "searchForm-price-max",
+   "label": "",
+   "name": "price[max]"
+  },
+  "routeBuilder": "proxy@routeBuilder",
+  "currentPriceRange": "proxy@currentPriceRange"
+ },
+ "isOnlinePaymentEnabled": {
+  "id": "isOnlinePaymentEnabled",
+  "type": "Checkbox",
+  "name": "isOnlinePaymentEnabled",
+  "label": "Samo BREZ SKRBI oglasi"
+ },
+ "condition": {
+  "id": "condition",
+  "type": "MultipleCheckboxValueOne",
+  "name": "condition",
+  "label": "Stanje",
+  "choices": [
+   {
+    "id": "new",
+    "label": "novo",
+    "name": "condition[new]",
+    "value": "new",
+    "checked": false
+   },
+   {
+    "id": "used",
+    "label": "rabljeno",
+    "name": "condition[used]",
+    "value": "used",
+    "checked": false
+   },
+   {
+    "id": "defective",
+    "label": "poškodovano/pokvarjeno",
+    "name": "condition[defective]",
+    "value": "defective",
+    "checked": false
+   }
+  ]
+ },
+ "geo": {
+  "id": "geo",
+  "type": "GeoLocationSelector",
+  "name": "geo",
+  "label": "Lokacija",
+  "currentSort": "proxy@currentSort",
+  "onResetSort": "proxy@resetSort",
+  "onApplyFilters": "proxy@sortByDistance",
+  "autocompleteProps": {
+   "id": "searchForm-geo-autoComplete",
+   "label": "",
+   "name": "geo[autoComplete]"
+  },
+  "addressProps": {
+   "id": "searchForm-geo-address",
+   "label": "",
+   "name": "geo[address]"
+  },
+  "autolocateProps": {
+   "id": "searchForm-geo-autoLocate",
+   "label": "",
+   "name": "geo[autoLocate]"
+  },
+  "latProps": {
+   "id": "searchForm-geo-lat",
+   "name": "geo[lat]"
+  },
+  "lngProps": {
+   "id": "searchForm-geo-lng",
+   "name": "geo[lng]"
+  },
+  "radiusProps": {
+   "id": "searchForm-geo-radius",
+   "name": "geo[radius]",
+   "radiusValues": [
+    1,
+    2,
+    5,
+    10,
+    20,
+    50,
+    100,
+    200,
+    99999
+   ]
+  },
+  "locationIdsProps": {
+   "id": "searchForm-geo-locationIds",
+   "label": [
+    "Lokacija"
+   ],
+   "name": "geo[locationIds]",
+   "maxLevel": 0,
+   "levelModelValue": [
+    []
+   ],
+   "placeholder": [
+    "Izberi",
+    "Izberi"
+   ],
+   "maxValuesCount": {
+    "amount": 50,
+    "message": "Ni mogoče izbrati več kot toliko polj št. lokacij: 50"
+   },
+   "renderChoice": "proxy@renderMultipleSelectOption",
+   "choices": "proxy@locationsChoices"
+  },
+  "isAutocompleteActive": true,
+  "isAddressActive": true,
+  "isAutolocateActive": true,
+  "isRangeActive": true,
+  "isHierarchyActive": true
+ },
+ "adsWithImages": {
+  "id": "adsWithImages",
+  "type": "Checkbox",
+  "name": "adsWithImages",
+  "label": "Samo oglasi s fotografijo"
+ },
+ "dontMatchAdDescription": {
+  "id": "dontMatchAdDescription",
+  "type": "Checkbox",
+  "name": "dontMatchAdDescription",
+  "label": "Išči samo po naslovu oglasa"
+ },
+ "webshopProductLink": {
+  "id": "webshopProductLink",
+  "type": "Checkbox",
+  "name": "webshopProductLink",
+  "label": "Nakup preko spleta"
+ },
+ "page": {
+  "id": "page",
+  "type": "Hidden",
+  "name": "page",
+  "disabled": true
+ },
+ "showAllCategories": {
+  "id": "showAllCategories",
+  "type": "Hidden",
+  "name": "showAllCategories",
+  "disabled": true
+ },
+ "adaptedCategoryId": {
+  "id": "adaptedCategoryId",
+  "type": "Hidden",
+  "name": "adaptedCategoryId"
+ },
+ "forceOriginalSearchTerm": {
+  "id": "forceOriginalSearchTerm",
+  "type": "Hidden",
+  "name": "forceOriginalSearchTerm",
+  "disabled": true
+ }
+}

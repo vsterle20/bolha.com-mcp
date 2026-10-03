@@ -1,0 +1,172 @@
+{
+ "blocks": [
+  {
+   "cells": [
+    {
+     "id": "geo",
+     "type": "GeoLocationSelector",
+     "props": {
+      "id": "browseListingsForm-geo",
+      "label": "Lokacija",
+      "name": "geo",
+      "currentSort": "proxy@currentSort",
+      "onResetSort": "proxy@resetSort",
+      "onApplyFilters": "proxy@sortByDistance",
+      "autocompleteProps": {
+       "id": "browseListingsForm-geo-autoComplete",
+       "label": "",
+       "name": "geo[autoComplete]"
+      },
+      "addressProps": {
+       "id": "browseListingsForm-geo-address",
+       "label": "",
+       "name": "geo[address]"
+      },
+      "autolocateProps": {
+       "id": "browseListingsForm-geo-autoLocate",
+       "label": "",
+       "name": "geo[autoLocate]"
+      },
+      "latProps": {
+       "id": "browseListingsForm-geo-lat",
+       "name": "geo[lat]"
+      },
+      "lngProps": {
+       "id": "browseListingsForm-geo-lng",
+       "name": "geo[lng]"
+      },
+      "radiusProps": {
+       "id": "browseListingsForm-geo-radius",
+       "name": "geo[radius]",
+       "radiusValues": [
+        1,
+        2,
+        5,
+        10,
+        20,
+        50,
+        100,
+        200,
+        99999
+       ]
+      },
+      "locationIdsProps": {
+       "id": "browseListingsForm-geo-locationIds",
+       "label": [
+        "Lokacija"
+       ],
+       "name": "geo[locationIds]",
+       "maxLevel": 0,
+       "levelModelValue": [],
+       "placeholder": [
+        "Izberi",
+        "Izberi"
+       ],
+       "maxValuesCount": {
+        "amount": 50,
+        "message": "Ni mogoče izbrati več kot toliko polj št. lokacij: 50"
+       },
+       "fetchLevel": "proxy@fetchLocationsHierarchy",
+       "renderChoice": "proxy@renderMultipleSelectOption",
+       "choices": "proxy@locationsChoices"
+      },
+      "isAutocompleteActive": true,
+      "isAddressActive": true,
+      "isAutolocateActive": true,
+      "isRangeActive": true,
+      "isHierarchyActive": true
+     }
+    },
+    {
+     "id": "price",
+     "type": "PriceRange",
+     "props": {
+      "id": "browseListingsForm-price",
+      "label": "Cena (v EUR)",
+      "name": "price",
+      "minItemProps": {
+       "id": "browseListingsForm-price-min",
+       "label": "",
+       "name": "price[min]",
+       "placeholder": "od"
+      },
+      "maxItemProps": {
+       "id": "browseListingsForm-price-max",
+       "label": "",
+       "name": "price[max]",
+       "placeholder": "do"
+      }
+     }
+    },
+    {
+     "id": "isOnlinePaymentEnabled",
+     "type": "Checkbox",
+     "props": {
+      "id": "browseListingsForm-isOnlinePaymentEnabled",
+      "label": "Samo BREZ SKRBI oglasi",
+      "name": "isOnlinePaymentEnabled"
+     }
+    },
+    {
+     "id": "condition",
+     "type": "MultipleCheckboxValueOne",
+     "props": {
+      "id": "browseListingsForm-condition",
+      "label": "Stanje",
+      "name": "condition",
+      "choices": [
+       {
+        "id": "new",
+        "label": "novo",
+        "name": "condition[new]",
+        "value": "new",
+        "checked": false
+       },
+       {
+        "id": "used",
+        "label": "rabljeno",
+        "name": "condition[used]",
+        "value": "used",
+        "checked": false
+       },
+       {
+        "id": "defective",
+        "label": "poškodovano/pokvarjeno",
+        "name": "condition[defective]",
+        "value": "defective",
+        "checked": false
+       }
+      ]
+     }
+    },
+    {
+     "id": "webshopProductLink",
+     "type": "Checkbox",
+     "props": {
+      "id": "browseListingsForm-webshopProductLink",
+      "label": "Nakup preko spleta",
+      "name": "webshopProductLink"
+     }
+    },
+    {
+     "id": "adsWithImages",
+     "type": "Checkbox",
+     "props": {
+      "id": "browseListingsForm-adsWithImages",
+      "label": "Samo oglasi s sliko",
+      "name": "adsWithImages"
+     }
+    },
+    {
+     "id": "page",
+     "type": "Hidden",
+     "props": {
+      "id": "browseListingsForm-page",
+      "name": "page",
+      "disabled": true
+     }
+    }
+   ]
+  }
+ ]
+}

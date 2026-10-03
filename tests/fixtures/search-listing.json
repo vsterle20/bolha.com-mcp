@@ -1,0 +1,31 @@
+{
+ "id": 16433643,
+ "title": "Iphone 15",
+ "abstracts": [
+  {
+   "caption": "Lokacija",
+   "value": "Zagorje ob Savi, Selo pri Zagorju",
+   "highlight": false
+  }
+ ],
+ "createdAt": "2026-09-30T17:43:53.000Z",
+ "createdAtFormatted": "30.09.2026.",
+ "image": "https://www.bolha.com/image-200x150/apple-iphone/iphone-15-slika-62672941.jpg",
+ "priceFormatted": "490 €",
+ "isPriceOnRequest": false,
+ "hidePrice": false,
+ "categorySlug": "apple-iphone",
+ "titleSlug": "iphone-15",
+ "isPromoted": false,
+ "location": "Testna vas - Mesto",
+ "condition": "rabljeno",
+ "hasMap": true,
+ "owner": {
+  "id": "0000000",
+  "isStore": false,
+  "isResidentialSeller": true,
+  "isPhoneVerified": false,
+  "averageRatingAsSeller": 0,
+  "numberOfReviewsAsSeller": 0
+ }
+}

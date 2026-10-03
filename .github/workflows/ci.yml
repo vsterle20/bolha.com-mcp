@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  # Every branch and every PR. The repository's default branch name is not
+  # assumed, so this works whether the remote starts on `main` or `master`.
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+jobs:
+  offline:
+    name: Build and offline tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests (offline)
+        run: npm test
+
+      - name: Credential hygiene
+        run: node --test tests/unit/credentials.test.mjs
+
+  live:
+    name: Live tests against bolha.com
+    runs-on: ubuntu-latest
+    # The live suites hit a third-party site. Run them on a schedule and on demand
+    # rather than on every push, so we stay a polite client.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Live integration tests
+        run: npm run test:integration
+
+      - name: Live MCP tests
+        run: npm run test:mcp
+
+      - name: Diagnostics
+        run: node dist/cli/index.js doctor

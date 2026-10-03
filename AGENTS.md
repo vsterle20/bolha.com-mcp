@@ -267,7 +267,7 @@ bolha/
 
 ## 6. Work plan and status
 
-**Publication preparation, 2026-10-03:** BUG-021 (pagination filter loss) and BUG-022 (CI schedule placement) are fixed. BUG-023 is resolved by a separate clean-history snapshot at `tmp/publication-ready`; the original history remains local and must not be pushed. Metadata targets the authenticated account `vsterle20/bolha`. See PREPARE.md; nothing was pushed.
+**Publication preparation, 2026-10-03:** BUG-021 (pagination filter loss) and BUG-022 (CI schedule placement) are fixed. BUG-023 is resolved by a separate clean-history snapshot at `tmp/publication-ready`; the original history remains local and must not be pushed. Metadata targets the authenticated account `vsterle20/bolha.com-mcp`. See PREPARE.md; nothing was pushed.
 
 All phases complete. Verified live against bolha.com on 2026-10-02.
 

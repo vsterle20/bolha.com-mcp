@@ -10,7 +10,7 @@ Bulk seller/tag/store/category sitemaps, Bolha's bundled JavaScript, and the res
 
 ## GitHub metadata
 
-Metadata targets `vsterle20/bolha`, using the authenticated GitHub account observed during preparation. The repository was not created, no remote was added, and nothing was pushed. Change these metadata links if choosing a different owner or repository.
+Metadata targets `vsterle20/bolha.com-mcp`, using the authenticated GitHub account observed during preparation. The repository was not created, no remote was added, and nothing was pushed. Change these metadata links if choosing a different owner or repository.
 
 ## MCP freshness
 

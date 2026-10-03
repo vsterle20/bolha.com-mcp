@@ -1,6 +1,6 @@
 # TODO
 
-**Publication preparation (2026-10-03):** use the separate clean-history copy at `tmp/publication-ready`. Original local history must not be pushed. Metadata targets `vsterle20/bolha`; CI schedule placement is corrected. No remote was added and nothing was published. See [`PREPARE.md`](PREPARE.md).
+**Publication preparation (2026-10-03):** use the separate clean-history copy at `tmp/publication-ready`. Original local history must not be pushed. Metadata targets `vsterle20/bolha.com-mcp`; CI schedule placement is corrected. No remote was added and nothing was published. See [`PREPARE.md`](PREPARE.md).
 
 Remaining work, ordered by value. Everything marked ✅ is done and verified (see
 [`STATUS.md`](STATUS.md)).

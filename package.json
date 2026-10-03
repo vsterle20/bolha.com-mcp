@@ -50,12 +50,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/vsterle20/bolha.git"
+    "url": "https://github.com/vsterle20/bolha.com-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/vsterle20/bolha/issues"
+    "url": "https://github.com/vsterle20/bolha.com-mcp/issues"
   },
-  "homepage": "https://github.com/vsterle20/bolha#readme",
+  "homepage": "https://github.com/vsterle20/bolha.com-mcp#readme",
   "author": "bolha-mcp contributors",
   "publishConfig": {
     "access": "public"

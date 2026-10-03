@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-10-03 · **Version:** 0.1.0
 
-**Publication status: clean-history copy prepared at `tmp/publication-ready`.** Use that repository for publication, never this original local history. BUG-021/022/023 are resolved for that copy. Metadata targets `vsterle20/bolha`; no remote or push was performed. See [`PREPARE.md`](PREPARE.md).
+**Publication status: clean-history copy prepared at `tmp/publication-ready`.** Use that repository for publication, never this original local history. BUG-021/022/023 are resolved for that copy. Metadata targets `vsterle20/bolha.com-mcp`; no remote or push was performed. See [`PREPARE.md`](PREPARE.md).
 
 Current state of the Bolha.com library, CLI and MCP server. Only claims verified by actually
 running the thing appear here. See [`BUGS.md`](BUGS.md) for the full bug log and

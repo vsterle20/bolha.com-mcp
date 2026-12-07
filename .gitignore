@@ -1,5 +1,8 @@
 node_modules/
 dist/
+.vercel/
+.next/
+.claude/
 *.tsbuildinfo
 
 # Session / auth state — must never be committed

@@ -16,6 +16,7 @@ import { gunzipSync } from 'node:zlib';
 import {
   BolhaBlockedError,
   BolhaHttpError,
+  BolhaInvalidArgumentError,
   BolhaNetworkError,
   BolhaTimeoutError,
 } from './errors.js';
@@ -96,13 +97,14 @@ class Semaphore {
       return;
     }
     await new Promise<void>((resolve) => this.queue.push(resolve));
-    this.active += 1;
   }
 
   release(): void {
-    this.active -= 1;
     const next = this.queue.shift();
+    // Transfer the occupied slot directly to the oldest waiter. A newcomer must
+    // not be able to take it before that waiter resumes.
     if (next) next();
+    else this.active -= 1;
   }
 }
 
@@ -130,11 +132,18 @@ export class HttpClient {
   private readonly extraHeaders: Record<string, string>;
   private readonly logger: ((message: string) => void) | undefined;
   private readonly semaphore: Semaphore;
-  private lastRequestAt = 0;
+  private lastRequestAt: number | undefined;
+  private pacing: Promise<void> = Promise.resolve();
   private readonly outerSignal: AbortSignal | undefined;
 
   constructor(options: HttpClientOptions = {}) {
     this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
+    try {
+      const base = new URL(this.baseUrl);
+      if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password) throw new Error();
+    } catch {
+      throw new BolhaInvalidArgumentError('Invalid HTTP base URL.');
+    }
     this.timeoutMs = options.timeoutMs ?? DEFAULTS.timeoutMs;
     this.maxRetries = options.maxRetries ?? DEFAULTS.maxRetries;
     this.retryBaseDelayMs = options.retryBaseDelayMs ?? DEFAULTS.retryBaseDelayMs;
@@ -151,10 +160,25 @@ export class HttpClient {
 
   /** Absolute URL for a root-relative or absolute path. */
   resolve(pathOrUrl: string): string {
-    if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
-    const base = this.baseUrl.replace(/\/+$/, '');
-    const path = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
-    return `${base}${path}`;
+    let url: URL;
+    try {
+      // Preserve the historic base-path behavior for ordinary relative paths, but
+      // parse network-path references and absolute URLs as URLs, not path text.
+      const absolute = /^[a-z][a-z\d+.-]*:/i.test(pathOrUrl) || /^[\\/]{2}/.test(pathOrUrl);
+      const base = this.baseUrl.replace(/\/+$/, '');
+      url = new URL(absolute ? pathOrUrl : `${base}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`, this.baseUrl);
+    } catch {
+      throw new BolhaInvalidArgumentError('Invalid request URL.');
+    }
+    return this.validateUrl(url);
+  }
+
+  private validateUrl(url: URL): string {
+    const base = new URL(this.baseUrl);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.origin !== base.origin) {
+      throw new BolhaInvalidArgumentError('Request URL must use the configured base origin and contain no credentials.');
+    }
+    return url.href;
   }
 
   /** Fetch a page, returning its HTML. Retries transient failures with backoff. */
@@ -164,8 +188,8 @@ export class HttpClient {
     let lastError: unknown;
 
     for (let attempt = 1; attempt <= this.maxRetries; attempt += 1) {
-      await this.pace();
       await this.semaphore.acquire();
+      let backoff: number | undefined;
       try {
         const response = await this.fetchOnce(url, timeoutMs, options);
         return response;
@@ -182,15 +206,15 @@ export class HttpClient {
           }
           throw error;
         }
-        const backoff = Math.min(
+        backoff = Math.min(
           this.retryMaxDelayMs,
           this.retryBaseDelayMs * 2 ** (attempt - 1) + Math.floor(Math.random() * 150),
         );
         this.log(`retry ${attempt}/${this.maxRetries - 1} in ${backoff}ms: ${url}`);
-        await delay(backoff);
       } finally {
         this.semaphore.release();
       }
+      if (backoff !== undefined) await delay(backoff);
     }
 
     throw lastError instanceof Error
@@ -218,19 +242,35 @@ export class HttpClient {
     const started = Date.now();
 
     try {
-      const response = await fetch(url, {
-        method: 'GET',
-        redirect: 'follow',
-        signal: controller.signal,
-        headers: {
-          'User-Agent': this.userAgent,
-          Accept: options.accept ?? 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'sl-SI,sl;q=0.9,en-US;q=0.8,en;q=0.7',
-          'Cache-Control': 'no-cache',
-          ...(options.gzip ? { 'Accept-Encoding': 'gzip' } : {}),
-          ...this.extraHeaders,
-        },
-      });
+      let currentUrl = url;
+      let response: Response;
+      for (let redirects = 0; ; redirects += 1) {
+        response = await this.pace(() => fetch(currentUrl, {
+          method: 'GET',
+          redirect: 'manual',
+          signal: controller.signal,
+          headers: {
+            'User-Agent': this.userAgent,
+            Accept: options.accept ?? 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'sl-SI,sl;q=0.9,en-US;q=0.8,en;q=0.7',
+            'Cache-Control': 'no-cache',
+            ...(options.gzip ? { 'Accept-Encoding': 'gzip' } : {}),
+            ...this.extraHeaders,
+          },
+        }));
+        const location = response.headers.get('location');
+        if (![301, 302, 303, 307, 308].includes(response.status) || !location) break;
+        await response.body?.cancel();
+        if (redirects >= 20) {
+          throw new BolhaInvalidArgumentError('Too many redirects.');
+        }
+        try {
+          currentUrl = this.validateUrl(new URL(location, currentUrl));
+        } catch (error) {
+          if (error instanceof BolhaInvalidArgumentError) throw error;
+          throw new BolhaInvalidArgumentError('Invalid redirect URL.');
+        }
+      }
 
       const encoding = (response.headers.get('content-encoding') ?? '').toLowerCase();
       let body: string | undefined;
@@ -240,7 +280,7 @@ export class HttpClient {
       const servedAsFile =
         contentType.includes('gzip') ||
         contentType.includes('x-gzip') ||
-        /\.gz($|\?)/i.test(url);
+        /\.gz($|\?)/i.test(currentUrl);
 
       if (encoding.includes('gzip') || servedAsFile) {
         const buf = Buffer.from(await response.arrayBuffer());
@@ -257,7 +297,7 @@ export class HttpClient {
         html = await response.text();
       }
 
-      const finalUrl = response.url || url;
+      const finalUrl = response.url || currentUrl;
       this.log(`${response.status} ${Date.now() - started}ms ${finalUrl}`);
 
       if (!response.ok) {
@@ -277,7 +317,7 @@ export class HttpClient {
         ? { url: finalUrl, status: response.status, html, body, fromCache: false }
         : { url: finalUrl, status: response.status, html, fromCache: false };
     } catch (error) {
-      if (error instanceof BolhaHttpError || error instanceof BolhaBlockedError) throw error;
+      if (error instanceof BolhaHttpError || error instanceof BolhaBlockedError || error instanceof BolhaInvalidArgumentError) throw error;
       if (isAbortError(error)) {
         const timedOut = !options.signal?.aborted && !this.outerSignal?.aborted;
         if (timedOut) {
@@ -316,11 +356,24 @@ export class HttpClient {
     return BLOCK_MARKERS.some((marker) => head.includes(marker));
   }
 
-  private async pace(): Promise<void> {
-    const now = Date.now();
-    const wait = this.lastRequestAt + this.minRequestIntervalMs - now;
-    if (wait > 0) await delay(wait);
-    this.lastRequestAt = Date.now();
+  private async pace<T>(start: () => Promise<T>): Promise<T> {
+    const previous = this.pacing;
+    let release!: () => void;
+    this.pacing = new Promise<void>((resolve) => { release = resolve; });
+    await previous;
+    try {
+      // Recheck after each timer: timers can fire early, and a delayed waiter
+      // must not allow subsequent requests to bunch together.
+      while (this.lastRequestAt !== undefined) {
+        const wait = this.lastRequestAt + this.minRequestIntervalMs - Date.now();
+        if (wait <= 0) break;
+        await delay(wait);
+      }
+      this.lastRequestAt = Date.now();
+      return start();
+    } finally {
+      release();
+    }
   }
 
   private log(message: string): void {

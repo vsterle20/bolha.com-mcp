@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { BolhaClient } from '../../dist/core/client.js';
+import { HttpClient } from '../../dist/core/http.js';
 import { isBolhaError } from '../../dist/core/errors.js';
 
 test('an unresolvable host produces NETWORK_ERROR, not a raw fetch rejection', async () => {
@@ -96,6 +97,157 @@ test('the retry budget is bounded and cannot loop forever', async () => {
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test('fetch confines initial URLs to the configured origin', async () => {
+  const client = new HttpClient({ minRequestIntervalMs: 0 });
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => { calls.push(url); return new Response('ok'); };
+  try {
+    for (const url of ['http://127.0.0.1/', 'https://www.bolha.com.evil.test/', '//127.0.0.1/',
+      'https://www.bolha.com@127.0.0.1/', 'https://user@www.bolha.com/', 'file:///etc/passwd',
+      'https://www.bolha.com:444/']) {
+      await assert.rejects(() => client.get(url), { code: 'INVALID_ARGUMENT' });
+    }
+    assert.equal(calls.length, 0);
+    await client.get('/safe');
+    await client.get('https://www.bolha.com/other');
+    assert.deepEqual(calls, ['https://www.bolha.com/safe', 'https://www.bolha.com/other']);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('redirects are validated before following and same-origin redirects work', async () => {
+  const client = new HttpClient({ minRequestIntervalMs: 0, maxRetries: 3 });
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  try {
+    globalThis.fetch = async (url, options) => {
+      calls.push(url);
+      assert.equal(options.redirect, 'manual');
+      return new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/secret' } });
+    };
+    await assert.rejects(() => client.get('/start'), { code: 'INVALID_ARGUMENT' });
+    assert.equal(calls.length, 1);
+    calls.length = 0;
+    globalThis.fetch = async (url) => {
+      calls.push(url);
+      return calls.length === 1
+        ? new Response(null, { status: 301, headers: { location: '/end' } })
+        : new Response('ok');
+    };
+    const response = await client.get('/start');
+    assert.deepEqual(calls, ['https://www.bolha.com/start', 'https://www.bolha.com/end']);
+    assert.equal(response.url, 'https://www.bolha.com/end');
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('redirect loops are bounded and custom base origins remain usable', async () => {
+  const client = new HttpClient({ baseUrl: 'http://localhost:8123', minRequestIntervalMs: 0 });
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response(null, { status: 302, headers: { location: '/loop' } }); };
+  try {
+    await assert.rejects(() => client.get('/start'), { code: 'INVALID_ARGUMENT' });
+    assert.equal(calls, 21);
+    await assert.rejects(() => client.get('http://localhost:8124/'), { code: 'INVALID_ARGUMENT' });
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('semaphore transfers a released permit to its queued waiter before newcomers', async () => {
+  const client = new HttpClient({ maxConcurrency: 1, minRequestIntervalMs: 0 });
+  const gate = client.semaphore;
+  await gate.acquire();
+  let waiterAcquired = false;
+  let newcomerAcquired = false;
+  const waiter = gate.acquire().then(() => { waiterAcquired = true; });
+  gate.release();
+  const newcomer = gate.acquire().then(() => { newcomerAcquired = true; });
+  await waiter;
+  await Promise.resolve();
+  try {
+    assert.equal(waiterAcquired, true);
+    assert.equal(newcomerAcquired, false, 'newcomer must not steal a reserved permit');
+  } finally {
+    gate.release();
+    await newcomer;
+    gate.release();
+  }
+});
+
+test('simultaneous requests respect the concurrency limit under contention', async () => {
+  const client = new HttpClient({ maxConcurrency: 2, minRequestIntervalMs: 0, maxRetries: 1 });
+  const realFetch = globalThis.fetch;
+  let active = 0;
+  let peak = 0;
+  globalThis.fetch = async () => {
+    active++;
+    peak = Math.max(peak, active);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    active--;
+    return new Response('ok');
+  };
+  try {
+    await Promise.all(Array.from({ length: 8 }, (_, i) => client.get(`/concurrency-${i}`)));
+    assert.equal(peak, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('pacing spaces actual fetch starts including queued requests, redirects, and retries', async () => {
+  const interval = 35;
+  const client = new HttpClient({ maxConcurrency: 2, minRequestIntervalMs: interval,
+    maxRetries: 2, retryBaseDelayMs: 0, retryMaxDelayMs: 0 });
+  const realFetch = globalThis.fetch;
+  const starts = [];
+  let first = true;
+  let retry = true;
+  globalThis.fetch = async (url) => {
+    starts.push({ url, time: Date.now() });
+    if (url.endsWith('/hold')) await new Promise((resolve) => setTimeout(resolve, 120));
+    if (url.endsWith('/redirect') && first) {
+      first = false;
+      return new Response(null, { status: 302, headers: { location: '/end' } });
+    }
+    if (url.endsWith('/retry') && retry) {
+      retry = false;
+      return new Response('retry', { status: 503 });
+    }
+    return new Response('ok');
+  };
+  try {
+    await Promise.all(['/hold', '/redirect', '/retry', '/four', '/five'].map((path) => client.get(path)));
+    assert.equal(starts.length, 7);
+    for (let i = 1; i < starts.length; i++) {
+      assert.ok(starts[i].time - starts[i - 1].time >= interval - 1,
+        `fetches ${starts[i - 1].url} and ${starts[i].url} started too close together`);
+    }
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('retry backoff does not occupy a concurrency permit', async () => {
+  const client = new HttpClient({ maxConcurrency: 1, minRequestIntervalMs: 0,
+    maxRetries: 2, retryBaseDelayMs: 150, retryMaxDelayMs: 150 });
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  let notifyRetry;
+  const retryStarted = new Promise((resolve) => { notifyRetry = resolve; });
+  globalThis.fetch = async (url) => {
+    calls.push(url);
+    if (url.endsWith('/retry') && calls.length === 1) {
+      notifyRetry();
+      return new Response('retry', { status: 503 });
+    }
+    return new Response('ok');
+  };
+  try {
+    const retrying = client.get('/retry');
+    await retryStarted;
+    await client.get('/other');
+    await retrying;
+    assert.deepEqual(calls.map((url) => new URL(url).pathname), ['/retry', '/other', '/retry']);
+  } finally { globalThis.fetch = realFetch; }
 });
 
 test('a 4xx is not retried (it will never succeed)', async () => {

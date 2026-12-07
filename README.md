@@ -87,6 +87,16 @@ bolha --help
 
 ---
 
+## Vercel HTTP MCP
+
+The existing stdio server remains available. The HTTP endpoint uses stateless MCP at `/mcp` (also `/api/mcp`), with a fresh MCP server per request and no disk cache. Import this repository into Vercel using the repository root and Node.js 20 or newer. Set `MCP_AUTH_TOKEN` in the Vercel project environment to a long, randomly generated secret before deploying. It is required for every request; an unset or empty token returns 503. Keep it out of source control and share it only with trusted clients. Rotate it in Vercel and redeploy to revoke access.
+
+Configure a streamable HTTP MCP client with the HTTPS URL `https://YOUR-DEPLOYMENT/mcp` and the HTTP header `Authorization: Bearer YOUR_TOKEN`. Do not place the token in the URL or commit client configuration containing it. Clients must support custom headers; this endpoint does not implement OAuth or dynamic registration. Browser origins other than the endpoint's own origin are rejected. POST bodies are limited to 1 MiB. GET and DELETE session operations are not supported; sessions, resumability and server-initiated subscriptions are unavailable. This is a shared bearer credential, not per-user access control; use platform-level rate limiting and protect the Vercel project. Request pacing is per warm instance, not global across instances.
+
+Use `npm test` for offline tests. Vercel deployment and live Bolha access depend on platform configuration and upstream availability; neither is guaranteed by the offline suite.
+
+---
+
 ## CLI usage
 
 ```bash

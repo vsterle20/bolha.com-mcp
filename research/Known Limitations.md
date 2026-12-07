@@ -13,6 +13,10 @@ updated: 2026-10-03
 
 ---
 
+## Current search caveat
+
+A live check on 2026-12-07 returned 668 results for `keywords=laptop` but zero for the same query with `categoryId=9605`. Category-restricted text search is therefore not verified as reliable; the MCP passes both the text and the category ID rather than silently dropping the text, but Bolha may return misleadingly empty results. Browse the category separately to inspect its listings. The reason remains unverified.
+
 ## 1. Partly resolved
 
 > **Corrected 2026-10-03.** This note originally said a caller *cannot* filter by region or

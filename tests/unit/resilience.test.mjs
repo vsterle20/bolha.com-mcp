@@ -13,6 +13,20 @@ import assert from 'node:assert/strict';
 
 import { BolhaClient } from '../../dist/core/client.js';
 
+for (const [total, count, truncated] of [[10, 5, true], [5, 5, false], [0, 0, false], [4, 5, false]]) {
+  test(`locality scan of ${count} out of ${total} reports truncation=${truncated}`, async () => {
+    const client = new BolhaClient({ cache: false });
+    client.browseCategory = async () => ({
+      listings: Array.from({ length: count }, (_, id) => ({ id, title: 'House', url: '/house' })),
+      totalCount: total, totalPages: 1, page: 1, pageSize: count,
+      url: '/prodaja-hise/koroska', promotedCount: 0, isEmpty: count === 0,
+    });
+    const result = await client.searchInLocation({ categorySlug: 'prodaja-hise', region: 'koroska', query: 'house', limit: 5 });
+    assert.equal(result.scannedTotal, count);
+    assert.equal(result.truncatedScan, truncated);
+  });
+}
+
 /** A cache that hands back a page claiming many results but containing none. */
 class PoisonedCache {
   constructor(count = 2000) {

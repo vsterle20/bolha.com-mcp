@@ -246,4 +246,9 @@ test('toListingDetail maps a real captured listing', () => {
   assert.ok(Object.keys(detail.attributes).length > 0, 'expected attributes');
   assert.ok(detail.breadcrumbs.length > 0, 'expected breadcrumbs');
   assert.equal(detail.isRemoved, false);
+
+  const noPhotos = fixture('listing-detail-payload.json');
+  noPhotos.media.photos = [];
+  assert.deepEqual(toListingDetail(noPhotos, 'https://www.bolha.com/x').images, [],
+    'a listing without photos must not acquire placeholder images');
 });

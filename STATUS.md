@@ -18,12 +18,14 @@ running the thing appear here. See [`BUGS.md`](BUGS.md) for the full bug log and
 | Core library | Working, live-tested |
 | CLI | Working, all commands exercised |
 | MCP server | Working, every tool called against the live site |
-| Tests | 67 unit + 53 integration + 48 MCP checks — all passing |
+| Tests | 70 unit test declarations; live integration and MCP checks include known failures (see below) |
 | Documentation | README, AGENTS.md, BUGS.md, research knowledge base |
 
 ---
 
-## Verified working (live, against bolha.com)
+## Historical live verification (2026-10-02)
+
+The observations below are historical, not a current guarantee. Subsequent live tests exposed site changes and location failures. Category-restricted keyword searches can also return misleadingly empty results; see [`research/Known Limitations.md`](research/Known%20Limitations.md).
 
 | Feature | Result | Evidence |
 |---|---|---|

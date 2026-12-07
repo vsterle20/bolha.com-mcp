@@ -218,7 +218,7 @@ If a future version wanted to lean further toward the allowed surface, the natur
 | HTTP client | native `fetch` (undici) | no extra runtime dep |
 | HTML parsing | **none** | the `__INITIAL_STATE__` payload made it unnecessary; `cheerio` was dropped as unused |
 | Validation | `zod@^4` (imported as `zod/v4`) | shared by core + MCP schemas |
-| MCP SDK | `@modelcontextprotocol/server@2.2.0` (Node ≥20) | current stable line; see [[MCP_SDK_NOTES]] |
+| MCP SDK | `@modelcontextprotocol/server@2.4.0` (Node ≥20) | patched 2.x release; historical research in [[MCP_SDK_NOTES]] |
 
 > **Correction (2026-10-03).** An earlier version of this table named
 > `@modelcontextprotocol/sdk@1.31.0` and `cheerio`. Both were wrong at the time this

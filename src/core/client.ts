@@ -84,6 +84,7 @@ interface StateShape {
   main?: unknown;
   searchPage?: unknown;
   browseListingsStore?: unknown;
+  listingDetail?: unknown;
   listingDetailStore?: unknown;
   homePage?: unknown;
 }
@@ -227,15 +228,19 @@ export class BolhaClient {
       throw error;
     }
 
-    const state = tryExtractInitialState<StateShape>(response.html);
-    if (!state || !state.listingDetailStore) {
+    // A malformed state is a parse error, not evidence that the listing store is absent.
+    const state = response.html.includes('window.__INITIAL_STATE__=')
+      ? extractInitialState<StateShape>(response.html, response.url)
+      : null;
+    const storeName = state?.listingDetail ? 'listingDetail' : 'listingDetailStore';
+    if (!state || !state[storeName]) {
       // A page without the listing store is either a removed ad or a redesign.
       // Distinguish using Bolha's own signals before declaring failure.
       const reason = detectMissingListing(response.html, url);
       throw reason;
     }
 
-    const store = getStore<{ pageData: unknown }>(state as Record<string, unknown>, 'listingDetailStore', url);
+    const store = getStore<{ pageData: unknown }>(state as Record<string, unknown>, storeName, url);
     try {
       return toListingDetail(store.pageData, url);
     } catch (error) {
@@ -278,7 +283,7 @@ export class BolhaClient {
 
     const response = await this.http.get(url, options.signal ? { signal: options.signal } : {});
     const state = tryExtractInitialState<StateShape>(response.html);
-    const store = (state as Record<string, unknown> | null)?.['browseListingsStore'] as
+    const store = ((state as Record<string, unknown> | null)?.['browseListings'] ?? (state as Record<string, unknown> | null)?.['browseListingsStore']) as
       | { pageData?: Record<string, unknown> }
       | undefined;
 
@@ -342,11 +347,9 @@ export class BolhaClient {
       // Global filters: available on any search page.
       const response = await this.http.get('/search/?keywords=a', query.signal ? { signal: query.signal } : {});
       const state = extractInitialState<StateShape>(response.html, response.url);
-      const page = getStore<{ pageData: { filtersLayout?: unknown } }>(
-        state as Record<string, unknown>,
-        'searchPage',
-        response.url,
-      );
+      const name = pickListingStore(state, 'searchPage');
+      if (!name) throw new BolhaParseError('Could not read global filter metadata.', { details: { url: response.url } });
+      const page = getStore<{ pageData: { filtersLayout?: unknown } }>(state as Record<string, unknown>, name, response.url);
       return toFilterDefinitions(page.pageData.filtersLayout);
     }
 
@@ -355,9 +358,8 @@ export class BolhaClient {
       : `/search/?keywords=a&categoryId=${query.categoryId ?? ''}`;
     const response = await this.http.get(url, query.signal ? { signal: query.signal } : {});
     const state = tryExtractInitialState<StateShape>(response.html);
-    const page = (state as Record<string, unknown> | null)?.['browseListingsStore'] as
-      | { pageData?: { filtersLayout?: unknown } }
-      | undefined;
+    const name = state ? pickListingStore(state, slug ? 'browseListingsStore' : 'searchPage') : null;
+    const page = name ? (state as Record<string, unknown>)[name] as { pageData?: { filtersLayout?: unknown } } : undefined;
     if (!page?.pageData) {
       throw new BolhaParseError(`Could not read filter metadata for "${String(slug ?? query.categoryId)}".`, {
         details: { query },
@@ -371,13 +373,13 @@ export class BolhaClient {
     query: FilterQuery = {},
   ): Promise<SortOption[]> {
     const slug = query.categorySlug ? normaliseSlug(query.categorySlug) : null;
-    const url = slug ? `/${slug}` : '/search/?keywords=a';
+    const url = slug ? `/${slug}` : searchUrl({ keywords: 'a', ...(query.categoryId !== undefined ? { categoryId: query.categoryId } : {}), base: this.http.baseUrl });
     const response = await this.http.get(url, query.signal ? { signal: query.signal } : {});
     const state = tryExtractInitialState<StateShape>(response.html);
-    const store = (state as Record<string, unknown> | null)?.['browseListingsStore'] as
-      | { pageData?: { sortLayout?: unknown } }
-      | undefined;
-    return store?.pageData ? toSortOptions(store.pageData.sortLayout) : [];
+    const name = state ? pickListingStore(state, slug ? 'browseListingsStore' : 'searchPage') : null;
+    const store = name ? (state as Record<string, unknown>)[name] as { pageData?: { sortLayout?: unknown } } : undefined;
+    if (!store?.pageData) throw new BolhaParseError('Could not read sort metadata.', { details: { url } });
+    return toSortOptions(store.pageData.sortLayout);
   }
 
 
@@ -558,7 +560,7 @@ export class BolhaClient {
       pageSize,
       matchTotal: matches.length,
       scannedTotal: scanned.listings.length,
-      truncatedScan: scanned.listings.length >= scanned.totalCount && scanned.totalCount > 0,
+      truncatedScan: scanned.listings.length < scanned.totalCount,
     };
   }
   /**
@@ -1030,13 +1032,10 @@ export class BolhaClient {
 
     for (const url of capped) {
       try {
-        const response = await this.http.get(url, options.signal ? { signal: options.signal } : {});
-        const state = tryExtractInitialState<StateShape>(response.html);
-        if (!state?.listingDetailStore) continue;
-        const store = state.listingDetailStore as { pageData?: unknown };
-        const detail = toListingDetail(store.pageData, url);
+        const detail = await this.getListing(url, options.signal ? { signal: options.signal } : {});
         results.push(detailToSummary(detail));
-      } catch {
+      } catch (error) {
+        if (options.signal?.aborted) throw error;
         // A single unavailable listing must not fail the whole seller lookup.
       }
     }
@@ -1054,7 +1053,9 @@ function pickListingStore(
   state: StateShape,
   expected: string,
 ): string | null {
-  const order = [expected, 'searchPage', 'browseListingsStore'];
+  const order = expected === 'searchPage'
+    ? ['search', 'searchPage', 'browseListings', 'browseListingsStore']
+    : ['browseListings', 'browseListingsStore', 'search', 'searchPage'];
   for (const name of order) {
     const store = (state as Record<string, unknown>)[name];
     if (!store || typeof store !== 'object') continue;

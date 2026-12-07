@@ -146,9 +146,10 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
     },
     async (args) => {
       try {
-        const page = await client.search({
+        const categoryId = args.categoryId ?? (args.category ? (await client.getCategory(args.category, { includeFilters: false })).id : undefined);
+        const finalPage = await client.search({
           query: args.query,
-          ...(args.categoryId !== undefined ? { categoryId: args.categoryId } : {}),
+          ...(categoryId !== undefined ? { categoryId } : {}),
           ...(args.minPrice !== undefined ? { priceMin: args.minPrice } : {}),
           ...(args.maxPrice !== undefined ? { priceMax: args.maxPrice } : {}),
           ...(args.conditions !== undefined ? { conditions: args.conditions } : {}),
@@ -157,21 +158,6 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
           ...(args.limit !== undefined ? { limit: args.limit } : {}),
           ...(args.withImagesOnly !== undefined ? { adsWithImages: args.withImagesOnly } : {}),
         });
-
-        // When a category slug is given but no id, browse it directly so the
-        // slug actually constrains the result set.
-        const finalPage =
-          args.category && args.categoryId === undefined
-            ? await client.browseCategory(args.category, {
-                ...(args.minPrice !== undefined ? { priceMin: args.minPrice } : {}),
-                ...(args.maxPrice !== undefined ? { priceMax: args.maxPrice } : {}),
-                ...(args.conditions !== undefined ? { conditions: args.conditions } : {}),
-                ...(args.sort !== undefined ? { sort: args.sort } : {}),
-                ...(args.page !== undefined ? { page: args.page } : {}),
-                ...(args.limit !== undefined ? { limit: args.limit } : {}),
-                ...(args.withImagesOnly !== undefined ? { adsWithImages: args.withImagesOnly } : {}),
-              })
-            : page;
 
         const structured = {
           totalCount: finalPage.totalCount,

@@ -187,10 +187,12 @@ try {
   record('bolha_search_in_location', !scoped.isError && sd.matchTotal >= 0,
     `${sd?.matchTotal} matches, scanned ${sd?.scannedTotal}, truncated=${sd?.truncatedScan}`);
 
-  const koroskaTowns = ['koroskem', 'mežica', 'mislinja', 'slovenj', 'dravograd', 'prevalje', 'koroška'];
-  const allInside = sd.listings.every(l => koroskaTowns.some(t => (l.location ?? '').toLowerCase().includes(t)));
+  // Compare IDs against Bolha's own regional browse rather than enumerating towns.
+  const regionalBrowse = await call('bolha_browse_category', { category: 'prodaja-hise/koroska', limit: 100 });
+  const regionalIds = new Set(regionalBrowse.structuredContent?.listings?.map(l => l.id) ?? []);
+  const allInside = !regionalBrowse.isError && sd?.listings?.length > 0 && sd.listings.every(l => regionalIds.has(l.id));
   record('search_in_location results are all inside the region', allInside,
-    sd.listings.map(l => l.location).join(' | ') || '(none)');
+    sd?.listings?.map(l => l.location).join(' | ') || '(none)');
 
   const badScope = await call('bolha_search_in_location', { query: 'hiša', category: 'prodaja-hise' });
   record('search_in_location without a region returns a clean error', badScope.isError === true,

@@ -609,15 +609,13 @@ test('searchInLocation returns only listings from that region', async () => {
   assert.ok(r.matchTotal > 0, 'expected matches in Koroška');
   assert.ok(r.scannedTotal > 0);
 
-  // Every hit must actually sit inside the region. Koroška towns are
-  // Ravne na Koroškem, Mežica, Mislinja, Slovenj Gradec, Dravograd, Prevalje.
-  const koroskaTowns = ['koroskem', 'mežica', 'mislinja', 'slovenj', 'dravograd', 'prevalje', 'koroška'];
+  // Compare with Bolha's own regional browse results, not an incomplete list
+  // of town names. The bounded scan and its ordering match the search call.
+  const regional = await client.browseCategory('prodaja-hise/koroska', { limit: 100 });
+  assert.ok(regional.url.includes('/prodaja-hise/koroska'));
+  const regionalIds = new Set(regional.listings.map((l) => l.id));
   for (const l of r.listings) {
-    const place = (l.location ?? '').toLowerCase();
-    assert.ok(
-      koroskaTowns.some((t) => place.includes(t)),
-      `"${l.location}" is not in Koroška (title: ${l.title})`,
-    );
+    assert.ok(regionalIds.has(l.id), `listing ${l.id} was not in the regional browse results`);
   }
 });
 
@@ -656,23 +654,6 @@ test('every image rendition Bolha advertises is a real, fetchable JPEG', async (
   const full = Buffer.from(await (await fetch(img.fullUrl)).arrayBuffer()).length;
   assert.ok(full > thumb, `full (${full}b) should exceed thumbnail (${thumb}b)`);
   await pause(200);
-});
-
-test('a listing with no photos still parses without inventing any', async () => {
-  const page = await client.search({ query: 'iPhone', limit: 10 });
-  let checked = 0;
-  for (const l of page.listings) {
-    const d = await client.getListing(l.url);
-    assert.ok(Array.isArray(d.images), 'images must always be an array');
-    if (d.images.length === 0) {
-      assert.equal(d.images.length, 0, 'must not fabricate placeholder images');
-      checked += 1;
-    }
-    await pause(250);
-    if (checked >= 1) break;
-  }
-  // Whether we happened to find a photo-less listing, the invariant holds.
-  assert.ok(page.listings.length >= 1);
 });
 
 // ------------------------------------------------------------------- stores --

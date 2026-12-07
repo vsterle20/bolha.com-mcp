@@ -525,6 +525,49 @@ function stripHtml(html: string): string {
     .replace(/<[^>]+>/g, '');
 }
 
+/** Parse the older server-rendered listing layout, only with corroborating identity. */
+export function toLegacyListingDetail(html: string, responseUrl: string): ListingDetail | null {
+  const meta = new Map<string, string>();
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    const attrs = new Map<string, string>();
+    for (const m of tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/g)) attrs.set(m[1]!.toLowerCase(), decodeEntities(m[3]!));
+    const key = attrs.get('property');
+    const value = attrs.get('content');
+    if (key && value) meta.set(key.toLowerCase(), value);
+  }
+  if (meta.get('og:type') !== 'product' || !/class=["'][^"']*\bClassifiedDetailBasicDetails\b/i.test(html)) return null;
+  const title = meta.get('og:title')?.trim();
+  const canonical = meta.get('og:url');
+  if (!title || !canonical) return null;
+  let parsed: URL;
+  let response: URL;
+  try { parsed = new URL(canonical); response = new URL(responseUrl, 'https://www.bolha.com'); } catch { return null; }
+  const match = parsed.pathname.match(/^\/([^/]+)\/(.+)-oglas-(\d+)\/?$/);
+  const responseId = response.pathname.match(/-oglas-(\d+)\/?$/)?.[1];
+  if (parsed.hostname !== 'www.bolha.com' || response.hostname !== 'www.bolha.com' || !match || match[3] !== responseId) return null;
+
+  const text = (value: string): string => normaliseWhitespace(decodeEntities(stripHtml(value)));
+  const attributes: Record<string, string> = {};
+  const section = html.match(/<dl\b[^>]*class=["'][^"']*ClassifiedDetailBasicDetails-list\b[^"']*["'][^>]*>([\s\S]*?)<\/dl>/i)?.[1] ?? '';
+  for (const pair of section.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/gi)) {
+    const key = text(pair[1]!); const value = text(pair[2]!);
+    if (key && value) attributes[key] = value;
+  }
+  const descriptionHtml = html.match(/<div\b[^>]*class=["'][^"']*\bClassifiedDetailDescription-text\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1];
+  return {
+    source: 'html', id: Number(match[3]), title, url: parsed.pathname, canonicalUrl: canonical,
+    state: null, categorySlug: match[1]!, titleSlug: match[2]!, price: null,
+    description: descriptionHtml ? text(descriptionHtml) || null : null,
+    createdAt: null, expiresAt: null, createdAtFormatted: null,
+    location: attributes['Lokacija'] ?? attributes['Lokacija ponudnika storitev'] ?? null,
+    condition: attributes['Stanje'] ?? null, coordinates: null, isApproximateLocation: null,
+    viewCount: null, isPromoted: null, isOnlinePaymentEnabled: null, isOwnerSeller: null,
+    isOwnerStore: null, isSaveAvailable: null, isCompareAvailable: null,
+    attributes, images: [], groundPlans: [], videos: [], breadcrumbs: [], seller: null,
+    relatedListings: [], recommendedListings: [], relatedCategories: [], structuredData: null, isRemoved: false,
+  };
+}
+
 /** Assemble a full ListingDetail from the listing detail page payload. */
 export function toListingDetail(pageData: unknown, fallbackUrl: string): ListingDetail {
   const d = asDict(pageData);
@@ -569,6 +612,7 @@ export function toListingDetail(pageData: unknown, fallbackUrl: string): Listing
     .filter((x): x is ListingSummary => x !== null);
 
   return {
+    source: 'state',
     id,
     title: str(listing['title']) ?? '',
     url,

@@ -15,7 +15,9 @@ updated: 2026-10-03
 
 ## Current search caveat
 
-A live check on 2026-12-07 returned 668 results for `keywords=laptop` but zero for the same query with `categoryId=9605`. Category-restricted text search is therefore not verified as reliable; the MCP passes both the text and the category ID rather than silently dropping the text, but Bolha may return misleadingly empty results. Browse the category separately to inspect its listings. The reason remains unverified.
+Live browser checks on 2026-12-07 showed that [`keywords=laptop&categoryId=9605`](https://www.bolha.com/search/?keywords=laptop&categoryId=9605) returns **0** results even though its category facet reports matching child categories, including HP/Compaq (19) and other laptops (32). The [parent category browse page](https://www.bolha.com/prenosni-racunalniki-in-oprema) showed 2,700 listings without a text filter. Following the site's HP/Compaq search link, [`keywords=laptop&categoryId=9616&adaptedCategoryId=9616`](https://www.bolha.com/search/?keywords=laptop&categoryId=9616&adaptedCategoryId=9616), returned 19 results; omitting `adaptedCategoryId` also returned 19, while adding `adaptedCategoryId=9605` to the parent search still returned 0. Counts change over time.
+
+This confirms the discrepancy on Bolha itself, not its cause or a general rule for parent categories. The client preserves both text and category ID; it does not silently remove either or pretend that zero proves no descendant matches. Browse the parent separately (not a text-filtered substitute), or search specific child categories and inspect results. Searching children individually is not verified to provide complete or deduplicated parent results. Adding `keywords=laptop` to the parent browse URL showed the same 2,700 listings, so it is not a verified text-search workaround.
 
 ## 1. Partly resolved
 

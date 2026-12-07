@@ -17,6 +17,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
+import { pathToFileURL } from 'node:url';
 
 import { BolhaClient, LIMITS } from '../core/client.js';
 import { isBolhaError } from '../core/errors.js';
@@ -26,6 +27,31 @@ import { CONDITIONS, SORT_ORDERS } from '../types/index.js';
 /** Bounded defaults: an agent should never be able to flood a context window. */
 const MAX_LISTINGS = 100;
 const MAX_DESCRIPTION_CHARS = 4000;
+
+// Common URL parameters are owned by the explicit tool arguments (and region
+// resolution), even when those arguments are omitted. Do not let the escape
+// hatch override them or alter control/search behaviour.
+const reservedFilterRoots = new Set([
+  'ctl', 'keywords', 'categoryid', 'showallcategories', 'price', 'condition',
+  'geo', 'adswithimages', 'dontmatchaddescription', 'isonlinepaymentenabled',
+  'firstcreatedts', 'forceoriginalsearchterm', 'adaptedcategoryid', 'sort',
+  'page', 'webshopproductlink', 'region', 'locality', 'limit', 'query',
+  'category', 'minprice', 'maxprice', 'conditions', 'withimagesonly',
+  '__proto__', 'prototype', 'constructor',
+]);
+const filterKey = z.string().max(128).regex(/^[A-Za-z][A-Za-z0-9_]*(?:\[[A-Za-z0-9_]+\])*$/)
+  .refine((key) => !reservedFilterRoots.has(key.split('[')[0]!.toLowerCase()),
+    'Common parameters cannot be used as category filters.');
+const filterValue = z.union([
+  z.string().min(1).max(500),
+  z.number().finite(),
+  z.boolean(),
+  z.array(z.string().min(1).max(500)).min(1).max(50),
+]);
+const categoryFilters = z.record(filterKey, filterValue)
+  .refine((filters) => Object.keys(filters).length <= 50, 'At most 50 category filters are allowed.')
+  .optional()
+  .describe('Category-specific Bolha parameter names and values from bolha_get_category. Common parameters such as price, sort and page are reserved.');
 
 const priceSchema = z
   .object({
@@ -87,6 +113,7 @@ const searchArgs = z.strictObject({
   page: z.number().int().min(1).max(20).optional().describe('1-based page number. Bolha returns 25 per page.'),
   limit: z.number().int().min(1).max(MAX_LISTINGS).optional().describe(`Maximum listings to return (default 25, cap ${MAX_LISTINGS}).`),
   withImagesOnly: z.boolean().optional().describe('Only listings that have a photo.'),
+  extraParams: categoryFilters,
 });
 
 const searchOutputShape = {
@@ -157,6 +184,7 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
           ...(args.page !== undefined ? { page: args.page } : {}),
           ...(args.limit !== undefined ? { limit: args.limit } : {}),
           ...(args.withImagesOnly !== undefined ? { adsWithImages: args.withImagesOnly } : {}),
+          ...(args.extraParams !== undefined ? { extraParams: args.extraParams } : {}),
         });
 
         const structured = {
@@ -325,14 +353,15 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
         title: z.string(),
         url: z.string(),
         state: z.string().nullable(),
-        priceFormatted: z.string(),
+        source: z.enum(['state', 'html']),
+        priceFormatted: z.string().nullable(),
         priceAmount: z.number().nullable(),
         description: z.string().nullable(),
         categoryPath: z.array(z.string()),
         attributes: z.record(z.string(), z.string()),
         imageUrls: z.array(z.string()),
         seller: sellerSchema.nullable(),
-        isPromoted: z.boolean(),
+        isPromoted: z.boolean().nullable(),
         createdAt: z.string().nullable(),
         expiresAt: z.string().nullable(),
       }),
@@ -354,8 +383,9 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
           title: d.title,
           url: d.url,
           state: d.state,
-          priceFormatted: d.price.formatted,
-          priceAmount: d.price.amount,
+          source: d.source,
+          priceFormatted: d.price?.formatted ?? null,
+          priceAmount: d.price?.amount ?? null,
           description,
           categoryPath: d.breadcrumbs.map((b) => b.caption),
           attributes: d.attributes,
@@ -378,7 +408,8 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
 
         const text = [
           `${d.title} (#${d.id})`,
-          `Price: ${d.price.formatted}`,
+          `Price: ${d.price?.formatted ?? 'unknown'}`,
+          d.source === 'html' ? 'Partial HTML data; collections may be incomplete.' : '',
           `Category: ${d.breadcrumbs.map((b) => b.caption).join(' > ')}`,
           description ? `\n${description}` : '',
           `\nImages: ${d.images.length}`,
@@ -464,6 +495,7 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
         maxPrice: z.number().int().min(0).optional(),
         page: z.number().int().min(1).max(20).optional(),
         limit: z.number().int().min(1).max(MAX_LISTINGS).optional(),
+        extraParams: categoryFilters,
       }),
       outputSchema: z.object(searchOutputShape),
     },
@@ -476,6 +508,7 @@ export function createBolhaMcpServer(client: BolhaClient = new BolhaClient()): M
           ...(args.maxPrice !== undefined ? { priceMax: args.maxPrice } : {}),
           ...(args.page !== undefined ? { page: args.page } : {}),
           ...(args.limit !== undefined ? { limit: args.limit } : {}),
+          ...(args.extraParams !== undefined ? { extraParams: args.extraParams } : {}),
         });
         const structured = {
           totalCount: page.totalCount,
@@ -752,7 +785,9 @@ async function main(): Promise<void> {
   await server.connect(new StdioServerTransport());
 }
 
-main().catch((error: unknown) => {
-  process.stderr.write(`Fatal: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error: unknown) => {
+    process.stderr.write(`Fatal: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+    process.exit(1);
+  });
+}

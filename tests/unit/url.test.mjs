@@ -40,6 +40,17 @@ test('searchUrl maps query -> keywords and omits default page', () => {
   assert.equal(url, 'https://www.bolha.com/search/?keywords=iphone');
 });
 
+test('searchUrl preserves category-constrained keywords without inventing adaptedCategoryId', () => {
+  assert.equal(
+    searchUrl({ keywords: 'laptop', categoryId: 9605 }),
+    'https://www.bolha.com/search/?keywords=laptop&categoryId=9605',
+  );
+  assert.equal(
+    searchUrl({ keywords: 'laptop', categoryId: 9616, adaptedCategoryId: 9616 }),
+    'https://www.bolha.com/search/?keywords=laptop&categoryId=9616&adaptedCategoryId=9616',
+  );
+});
+
 test('searchUrl includes page only when > 1', () => {
   assert.ok(!searchUrl({ keywords: 'x', page: 1 }).includes('page='));
   assert.ok(searchUrl({ keywords: 'x', page: 2 }).includes('page=2'));

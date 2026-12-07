@@ -351,6 +351,8 @@ export interface ListingPage {
 
 /** Full detail for a single listing. */
 export interface ListingDetail {
+  /** HTML fallback contains only explicitly extracted fields; collections may be incomplete. */
+  source: 'state' | 'html';
   id: number;
   title: string;
   url: string;
@@ -359,7 +361,7 @@ export interface ListingDetail {
   state: string | null;
   categorySlug: string | null;
   titleSlug: string | null;
-  price: Price;
+  price: Price | null;
   description: string | null;
   /** ISO-8601 UTC. */
   createdAt: string | null;
@@ -368,14 +370,14 @@ export interface ListingDetail {
   location: string | null;
   condition: string | null;
   coordinates: { latitude: number; longitude: number } | null;
-  isApproximateLocation: boolean;
+  isApproximateLocation: boolean | null;
   viewCount: number | null;
-  isPromoted: boolean;
-  isOnlinePaymentEnabled: boolean;
-  isOwnerSeller: boolean;
-  isOwnerStore: boolean;
-  isSaveAvailable: boolean;
-  isCompareAvailable: boolean;
+  isPromoted: boolean | null;
+  isOnlinePaymentEnabled: boolean | null;
+  isOwnerSeller: boolean | null;
+  isOwnerStore: boolean | null;
+  isSaveAvailable: boolean | null;
+  isCompareAvailable: boolean | null;
   /** Raw "basic details" attribute table as Bolha renders it. */
   attributes: Record<string, string>;
   images: ListingImage[];

@@ -157,7 +157,8 @@ test('a listing with few images still parses', async () => {
   for (const l of page.listings) {
     const d = await client.getListing(l.url);
     assert.ok(Array.isArray(d.images), 'images must always be an array');
-    assert.ok(d.price.formatted.length >= 0);
+    assert.ok(d.price === null || typeof d.price.formatted === 'string');
+    if (d.price === null) assert.equal(d.source, 'html');
     checked += 1;
     await pause(250);
     if (checked >= 3) break;

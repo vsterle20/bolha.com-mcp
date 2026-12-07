@@ -18,7 +18,7 @@ running the thing appear here. See [`BUGS.md`](BUGS.md) for the full bug log and
 | Core library | Working, live-tested |
 | CLI | Working, all commands exercised |
 | MCP server | Working, every tool called against the live site |
-| Tests | 70 unit test declarations; live integration and MCP checks include known failures (see below) |
+| Tests | 73 unit test declarations; live integration and MCP checks include known failures (see below) |
 | Documentation | README, AGENTS.md, BUGS.md, research knowledge base |
 
 ---

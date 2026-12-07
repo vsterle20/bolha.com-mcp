@@ -43,9 +43,31 @@ test('malformed initial state remains a parse error rather than a missing-store 
     error.code !== 'SITE_CHANGED' && /not valid JSON/.test(error.message));
 });
 
-test('legacy server-rendered listing without a detail store does not return incomplete data', async () => {
+test('legacy HTML detail returns identified partial fields without inventing values', async () => {
   const client = new BolhaClient({ cache: false });
-  client.http.get = async (url) => ({ url, html: '<html><head><meta property="og:type" content="product"></head><body><div class="ClassifiedDetail"><div class="ClassifiedDetailBasicDetails">Legacy listing</div></div></body></html>' });
+  const url = 'https://www.bolha.com/services/example-oglas-2210776';
+  const html = `<meta content='product' property='og:type'><meta content='Repair &amp; service' property='og:title'>
+    <meta property='og:url' content='${url}'>
+    <div class='BlockStandard ClassifiedDetailBasicDetails'><dl class='ClassifiedDetailBasicDetails-list cf'>
+    <dt><span>Lokacija ponudnika storitev</span></dt><dd><span>Štore &amp; Celje</span></dd></dl></div>
+    <div class='ClassifiedDetailDescription-text'>Repair<br>phones &amp; tablets</div>`;
+  client.http.get = async () => ({ url, html });
+  const detail = await client.getListing('/services/example-oglas-2210776');
+  assert.equal(detail.source, 'html');
+  assert.equal(detail.id, 2210776);
+  assert.equal(detail.title, 'Repair & service');
+  assert.equal(detail.description, 'Repair phones & tablets');
+  assert.equal(detail.location, 'Štore & Celje');
+  assert.equal(detail.price, null);
+  assert.equal(detail.isPromoted, null);
+  assert.deepEqual(detail.images, []);
+  client.http.get = async () => ({ url: 'https://www.bolha.com/services/other-oglas-1', html });
+  await assert.rejects(() => client.getListing('/services/other-oglas-1'), error => error.code === 'SITE_CHANGED');
+});
+
+test('product metadata alone is not proof of a legacy listing', async () => {
+  const client = new BolhaClient({ cache: false });
+  client.http.get = async (url) => ({ url, html: '<meta property="og:type" content="product"><div class="ClassifiedDetailBasicDetails"></div>' });
   await assert.rejects(() => client.getListing('/services/example-oglas-2210776'), error => error.code === 'SITE_CHANGED');
 });
 

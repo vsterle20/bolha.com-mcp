@@ -28,6 +28,7 @@ import {
   toCategory,
   toFilterDefinitions,
   toListingDetail,
+  toLegacyListingDetail,
   toListingPage,
   toSortOptions,
   toBreadcrumbs,
@@ -234,8 +235,8 @@ export class BolhaClient {
       : null;
     const storeName = state?.listingDetail ? 'listingDetail' : 'listingDetailStore';
     if (!state || !state[storeName]) {
-      // A page without the listing store is either a removed ad or a redesign.
-      // Distinguish using Bolha's own signals before declaring failure.
+      const legacy = toLegacyListingDetail(response.html, response.url);
+      if (legacy && String(legacy.id) === url.match(/-oglas-(\d+)(?:[/?#]|$)/)?.[1]) return legacy;
       const reason = detectMissingListing(response.html, url);
       throw reason;
     }
@@ -1033,7 +1034,8 @@ export class BolhaClient {
     for (const url of capped) {
       try {
         const detail = await this.getListing(url, options.signal ? { signal: options.signal } : {});
-        results.push(detailToSummary(detail));
+        // Summary's non-null flags and price cannot faithfully represent partial HTML data.
+        if (detail.source === 'state' && detail.price !== null) results.push(detailToSummary(detail));
       } catch (error) {
         if (options.signal?.aborted) throw error;
         // A single unavailable listing must not fail the whole seller lookup.
@@ -1219,6 +1221,9 @@ function locationMatchesSlug(listingLocation: string | null, slug: string): bool
 // ------------------------------------------------------------------ helpers ---
 
 function detailToSummary(detail: ListingDetail): import('../types/index.js').ListingSummary {
+  if (detail.price === null || detail.isPromoted === null || detail.isCompareAvailable === null || detail.isOnlinePaymentEnabled === null) {
+    throw new Error('Cannot convert partial listing details to a summary.');
+  }
   return {
     id: detail.id,
     title: detail.title,

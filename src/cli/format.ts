@@ -114,8 +114,9 @@ export function formatListingDetail(d: ListingDetail): string {
   out.push(dim(`#${d.id}  ${d.state ?? 'unknown state'}  ${d.url}`));
   out.push('');
 
-  out.push(`${bold('Price:')}   ${bold(green(d.price.formatted || 'Cena po dogovoru'))}`);
-  if (d.price.amount !== null) out.push(`${bold('Amount:')}  ${d.price.amount} ${d.price.currency}`);
+  out.push(`${bold('Price:')}   ${d.price ? bold(green(d.price.formatted || 'unknown')) : 'unknown'}`);
+  if (d.price?.amount != null) out.push(`${bold('Amount:')}  ${d.price.amount} ${d.price.currency}`);
+  if (d.source === 'html') out.push(dim('Partial data from server-rendered HTML; collections may be incomplete.'));
   if (d.condition) out.push(`${bold('Condition:')} ${d.condition}`);
   if (d.location) out.push(`${bold('Location:')} ${d.location}`);
   if (d.createdAtFormatted ?? d.createdAt) {

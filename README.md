@@ -199,7 +199,7 @@ const page = await bolha.search({ query: 'iPhone', maxPrice: 900, limit: 10 });
 console.log(page.totalCount, page.listings[0]?.title);
 
 const listing = await bolha.getListing(page.listings[0]!.url);
-console.log(listing.price.formatted, listing.images.length, listing.attributes);
+console.log(listing.price?.formatted ?? 'unknown', listing.images.length, listing.attributes);
 ```
 
 Main methods:
@@ -218,6 +218,11 @@ Main methods:
 
 Every method returns typed, structured data — never raw HTML. Errors are `BolhaError`s with a
 stable `code` (`NOT_FOUND`, `PARENT_CATEGORY`, `SITE_CHANGED`, `LIMIT_EXCEEDED`, …).
+
+Listing details have `source: "state"` or `"html"`. Legacy HTML results are partial: unknown
+price and boolean flags are `null`, and empty collections do not imply absence. MCP listing
+results likewise expose `source` and nullable `priceFormatted` and `isPromoted`. Seller listing
+hydration skips partial HTML listings because the summary type requires complete price and flags.
 
 ---
 
@@ -238,6 +243,27 @@ Six tools, each with a strict input schema and validated structured output:
 | `bolha_get_location_categories` | Which categories support locality filtering |
 | `bolha_search_in_location` | Text search scoped to a region or town |
 | `bolha_get_seller` | Seller or store profile |
+
+### Category-specific filters
+
+Call `bolha_get_category` first and inspect `filters[].parameterNames` and
+`choices`. Pass parameter names and values as `extraParams` to either
+`bolha_search` or `bolha_browse_category`. For example:
+
+```json
+{"category":"avto-oglasi","minPrice":5000,"extraParams":{"yearManufactured[min]":2020}}
+```
+
+This is a `bolha_browse_category` argument object; for `bolha_search`, also
+provide `query`. Use names and values actually advertised for the chosen category;
+Bolha may change them, and dynamic choices may not be available. The map checks
+syntax and value types, not whether Bolha supports a particular filter or value.
+Values may be nonempty strings, finite numbers, booleans, or nonempty arrays of
+strings (repeated query keys). Maps are limited to 50 entries; keys to 128
+characters; strings to 500 characters; arrays to 50 items. Common parameters,
+including price, condition, sort, page, location and search controls, are
+reserved even if their corresponding explicit argument is omitted. Use the
+normal tool arguments for those instead.
 
 ### Configuration
 
